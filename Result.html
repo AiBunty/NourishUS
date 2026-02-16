@@ -961,18 +961,67 @@
   });
   document.addEventListener('DOMContentLoaded', function() {
     var addContactBtn = document.getElementById('addContactBtn');
-    if (!addContactBtn) return;
-    addContactBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const vcf = `BEGIN:VCARD\nVERSION:3.0\nN:Ochani;Kanisha;;;\nFN:Kanisha Ochani\nORG:Kanisha’s Fitness Club\nTEL;TYPE=CELL:9890290515\nADR;TYPE=WORK:;;Prem Niwas Bungalow, Gandharv Nagri, Nashik Road;;;\nURL:https://maps.app.goo.gl/EvcVbgGzZATqaWF18\nPHOTO;VALUE=URI:https://storage.files-vault.com/uploads/1770109425-gf8O0mvBGQ.png\nNOTE:Yoga + Nutrition | Timings: 7:30–8:30AM, 8:30–9:30AM (Sat/Sun)\nEND:VCARD`;
-      const blob = new Blob([vcf], {type: 'text/vcard'});
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'Kanisha_Ochani.vcf';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    });
+    if (addContactBtn) {
+      addContactBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Fetch the image and convert to base64
+        fetch('https://storage.files-vault.com/uploads/1770109425-gf8O0mvBGQ.png')
+          .then(function(response) { return response.blob(); })
+          .then(function(blob) {
+            var reader = new FileReader();
+            reader.onloadend = function() {
+              var base64data = reader.result.split(',')[1];
+              var vcf = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                'N:Ochani;Kanisha;;;Dt.', // Last;First;;;Prefix
+                'FN:Dt. Kanisha Ochani',
+                'ORG:Kanisha’s Fitness Club',
+                'TITLE:Certified Nutritionist & Dietician',
+                'TEL;TYPE=WORK,VOICE:+919890290515',
+                'EMAIL:ektakanjani@gmail.com',
+                'PHOTO;ENCODING=b;TYPE=PNG:' + base64data,
+                'ADR;TYPE=WORK:;;Prem Niwas Bungalow, Gandharv Nagri, Nashik Road;;;;',
+                'URL:https://maps.app.goo.gl/NKSNipsYVdUmUXGX9',
+                'NOTE:⏰ Batch Timings (Unisex)\\n7:30 – 8:30 AM\\n8:30 – 9:30 AM\\nSaturday & Sunday working\\nTuesday closed.',
+                'END:VCARD'
+              ].join('\r\n');
+              var vcfBlob = new Blob([vcf], { type: 'text/vcard' });
+              var link = document.createElement('a');
+              link.href = window.URL.createObjectURL(vcfBlob);
+              link.download = 'Dt_Kanisha_Ochani.vcf';
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function() {
+            // fallback to vCard without image if fetch fails
+            var vcf = [
+              'BEGIN:VCARD',
+              'VERSION:3.0',
+              'N:Ochani;Kanisha;;;Dt.', // Last;First;;;Prefix
+              'FN:Dt. Kanisha Ochani',
+              'ORG:Kanisha’s Fitness Club',
+              'TITLE:Certified Nutritionist & Dietician',
+              'TEL;TYPE=WORK,VOICE:+919890290515',
+              'EMAIL:ektakanjani@gmail.com',
+              'ADR;TYPE=WORK:;;Prem Niwas Bungalow, Gandharv Nagri, Nashik Road;;;;',
+              'URL:https://maps.app.goo.gl/NKSNipsYVdUmUXGX9',
+              'NOTE:⏰ Batch Timings (Unisex)\\n7:30 – 8:30 AM\\n8:30 – 9:30 AM\\nSaturday & Sunday working\\nTuesday closed.',
+              'END:VCARD'
+            ].join('\r\n');
+            var vcfBlob = new Blob([vcf], { type: 'text/vcard' });
+            var link = document.createElement('a');
+            link.href = window.URL.createObjectURL(vcfBlob);
+            link.download = 'Dt_Kanisha_Ochani.vcf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          });
+      });
+    }
   });
 </script>
 <button id="goTopBtn" style="position:fixed;right:18px;bottom:28px;z-index:999;background:rgba(86,204,242,.85);color:#fff;border:none;border-radius:50%;width:48px;height:48px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-size:22px;cursor:pointer;display:none;">↑</button>

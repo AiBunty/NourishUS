@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BMI Result</title>
+  <link rel="icon" type="image/png" href="https://storage.files-vault.com/uploads/1770282859-1X4VnkBQVT.png" />
+  <style>
+    :root{
+      --bg:#f8fafb; --card:#ffffff; --text:#2c3e50; --muted:#7f8c9a;
+      --stroke:rgba(0,0,0,.08); --shadow: 0 4px 20px rgba(0,0,0,.08);
+      --radius:16px;
+      --green:#6fcf97;
+      --yellow:#f2c94c;
+      --red:#ff6b6b;
+      --blue:#56ccf2;
+      --mint:#c7f5e6;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background: url('https://storage.files-vault.com/uploads/1770094464-Ke4YGKRuDR.png') center center / cover no-repeat fixed,
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      padding:0;
+    }
+
+
+    /* Header */
+    .topHeader{
+      background:#fff;
+      padding:12px 20px;
+      position:sticky;
+      top:0;
+      z-index:100;
+      /* No border, no shadow, no blur */
+    }
+    .headerInner{
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+    }
+    .logo{
+      height:40px;
+      width:auto;
+    }
+    .hostInfo{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .hostImg{
+      width:48px;
+      height:48px;
+      border-radius:50%;
+      object-fit:cover;
+      border:2px solid var(--green);
+    }
+      .hostImg{
+        width:48px;
+        height:48px;
+        border-radius:50%;
+        object-fit:cover;
+        border:2px solid var(--green);
+        transition:transform 0.3s cubic-bezier(.4,2,.3,1), box-shadow 0.3s;
+        cursor:pointer;
+      }
+      .hostImg.zoomedOut {
+        transform:scale(0.7);
+        box-shadow:0 0 24px 8px rgba(86,204,242,0.25);
+      }
+    .hostText{
+      display:flex;
+      flex-direction:column;
+    }
+    .hostName{
+      font-size:14px;
+      font-weight:700;
+      color:var(--text);
+      margin:0;
+    }
+    .hostRole{
+      font-size:11px;
+      color:var(--muted);
+      margin:0;
+    }
+    @media(max-width:640px){
+      .logo{height:32px;}
+      .hostImg{width:40px; height:40px;}
+      .hostName{font-size:12px;}
+      .hostRole{font-size:10px;}
+    }
+
+    .wrap{width:100%; max-width:900px; margin:0 auto; padding:22px;}
+    .header{
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(8px);
+      border-radius:var(--radius);
+      padding:24px;
+      border:1px solid rgba(111,207,151,.15);
+      box-shadow:0 2px 12px rgba(0,0,0,.06);
+      margin-bottom:16px;
+    }
+    .header h1{margin:0 0 6px 0; font-size:clamp(22px,3.2vw,34px); text-shadow: 0 1px 3px rgba(255,255,255,.8);}
+    .header p{margin:0 0 14px 0; color:var(--muted); line-height:1.5; text-shadow: 0 1px 2px rgba(255,255,255,.6);}
+    .backLink{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:8px 14px; border-radius:999px;
+      background:rgba(111,207,151,.35); border:1px solid rgba(111,207,151,.6);
+      color:#1f5f3d; font-weight:700; font-size:14px;
+      text-decoration:none; transition:all 0.2s;
+      margin-top:10px;
+      text-shadow: 0 1px 2px rgba(255,255,255,.6);
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .backLink:hover{
+      background:rgba(111,207,151,.2);
+      transform:translateX(-2px);
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      margin-bottom:14px;
+      animation:fadeIn 0.6s ease-in-out forwards;
+    }
+    @keyframes fadeIn{
+      from{ opacity:0; transform:translateY(-10px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+    .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+    input{
+      padding:12px 12px;
+      border-radius:12px;
+      border:1px solid var(--stroke);
+      background:var(--bg);
+      color:var(--text);
+      outline:none;
+      min-width: 220px;
+    }
+    .btn{
+      appearance:none; border:none; cursor:pointer;
+      padding:12px 16px; border-radius:14px;
+      font-weight:700; font-size:15px; text-decoration:none;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      transition:transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.15); }
+    .btnPrimary{background:linear-gradient(135deg, var(--green), #56d396); color:#fff;}
+    .btnGhost{background:rgba(111,207,151,.12); border:1px solid rgba(111,207,151,.3); color:#2d9668;}
+    .btnInstagram{
+      background:linear-gradient(135deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+      color:#fff;
+    }
+    
+    /* Digital Score Styling */
+    .scoreContainer{
+      text-align:center;
+      padding:40px 20px;
+    }
+    .scoreLabel{color:var(--muted); margin:0 0 14px 0; font-size:13px; text-transform:uppercase; letter-spacing:1.5px; font-weight:700;}
+    .scoreDisplay{
+      font-family:'Courier New', 'Monaco', monospace;
+      font-size:clamp(72px,12vw,140px);
+      font-weight:900;
+      line-height:1;
+      margin:0 0 8px 0;
+      letter-spacing:-3px;
+    }
+    .scoreDisplay.red{ color:var(--red); text-shadow: 0 0 40px rgba(255,107,107,.35); }
+    .scoreDisplay.yellow{ color:var(--yellow); text-shadow: 0 0 40px rgba(242,201,76,.35); }
+    .scoreDisplay.green{ color:var(--green); text-shadow: 0 0 40px rgba(111,207,151,.35); }
+    
+    .scoreMaxLabel{
+      font-family:'Courier New', 'Monaco', monospace;
+      font-size:20px;
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:1px;
+    }
+    
+    .scoreRow{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; justify-content:center;}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; padding:10px 14px;
+      border:1px solid var(--stroke); border-radius:999px;
+      background:rgba(111,207,151,.1); font-weight:700; font-size:14px; color:#2d9668;
+    }
+    .resultTitle{margin:0 0 10px 0; font-size:22px; font-weight:800;}
+    .resultText{margin:0 0 16px 0; color:var(--muted); line-height:1.7;}
+    .ctaCaption{font-size:12px; color:var(--muted); margin-top:8px; text-align:center; font-style:italic;}
+    .list{margin:10px 0 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px;}
+    .item{border:1px solid var(--stroke); border-radius:14px; padding:12px; background:rgba(111,207,151,.04);}
+    .itemTop{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+    .qtext{margin:0; font-weight:700; font-size:14px; line-height:1.35; color:var(--text);}
+    .aval{font-weight:800; font-size:13px; padding:6px 10px; border-radius:999px; border:1px solid var(--stroke); background:#fff; white-space:nowrap;}
+    .aval.yes{background:rgba(111,207,151,.15); border-color:rgba(111,207,151,.4); color:#2d9668;}
+    .aval.no{background:rgba(255,107,107,.15); border-color:rgba(255,107,107,.4); color:#d63031;}
+    .aval.sel{background:rgba(242,201,76,.15); border-color:rgba(242,201,76,.4); color:#d4940c;}
+    .sub{margin:8px 0 0 0; color:var(--muted); font-size:13px; line-height:1.5;}
+    .highlight{border:1px solid rgba(242,201,76,.5); background:rgba(242,201,76,.1);}
+    .disclaimer{
+      margin-top:16px; color:var(--text);
+      background:rgba(111,207,151,.08); border:1px solid rgba(111,207,151,.25);
+      border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.6;
+    }
+    .small{font-size:12px; color:var(--muted); margin-top:10px;}
+    .infoPills{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+    .agePill, .genderPill{
+      display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+      border-radius:999px; font-weight:700; font-size:13px;
+      text-shadow: 0 1px 2px rgba(255,255,255,.6);
+    }
+    .agePill{
+      background:rgba(86,204,242,.35); border:1px solid rgba(86,204,242,.6);
+      color:#0d4a63;
+    }
+    .genderPill{
+      background:rgba(242,201,76,.35); border:1px solid rgba(242,201,76,.6);
+      color:#8b5a00;
+    }
+    .agePill.hidden, .genderPill.hidden{ display:none; }
+    .footer{
+      text-align:center;
+      margin-top:32px;
+      padding-top:24px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .footerCredit{
+      margin-top:16px;
+      padding-top:16px;
+      border-top:1px solid var(--stroke);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .footerLogo{
+      height:20px;
+      width:auto;
+      vertical-align:middle;
+    }
+    .hostCard{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(111,207,151,.15);
+      box-shadow:0 2px 12px rgba(0,0,0,.06);
+      border-radius:var(--radius);
+      padding:20px;
+      margin-top:24px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      transition:background 0.3s, box-shadow 0.3s;
+      color:var(--text);
+    }
+    .hostCard:hover {
+      background:linear-gradient(135deg, rgba(111,207,151,0.18), rgba(199,245,230,0.22));
+      box-shadow:0 4px 24px 0 rgba(86,204,242,0.13);
+      color:var(--text);
+    }
+    .hostCard:hover .hostCardContent p,
+    .hostCard:hover .hostCardContent span,
+    .hostCard:hover .hostCardContent h3 {
+      color:var(--text);
+    }
+    .hostCardImg{
+      width:72px;
+      height:72px;
+      border-radius:50%;
+      object-fit:cover;
+      border:3px solid var(--green);
+      flex-shrink:0;
+    }
+    .hostCardContent p{
+      margin:0 0 6px 0;
+      font-size:14px;
+      color:var(--muted);
+      transition:color 0.3s;
+    }
+    .hostCardContent h3{
+      margin:0 0 4px 0;
+      font-size:18px;
+      font-weight:800;
+      color:var(--text);
+      transition:color 0.3s;
+    }
+    .hostCardContent span{
+      font-size:13px;
+      color:var(--muted);
+      transition:color 0.3s;
+    }
+    .hostPromo{
+      margin-top:18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .hostPromoTitle{
+      margin:0;
+      font-size:20px;
+      font-weight:800;
+      color:var(--text);
+    }
+    .hostPromoLead{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+    .hostPromoGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    .hostPromoCol{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .hostPromoSub{
+      margin:0;
+      font-size:15px;
+      font-weight:800;
+      color:var(--text);
+    }
+    .hostPromoText{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+    .hostPromoEmphasis{
+      margin:0;
+      font-size:14px;
+      font-weight:700;
+      color:var(--text);
+    }
+    .hostPromoChips{
+      list-style:none;
+      padding:0;
+      margin:0;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .hostPromoChips li{
+      background:rgba(111,207,151,.12);
+      border:1px solid rgba(111,207,151,.35);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:#2d9668;
+      font-weight:600;
+    }
+    .hostPromoList{
+      list-style:none;
+      padding:0;
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .hostPromoList li{
+      position:relative;
+      padding-left:18px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.5;
+    }
+    .hostPromoList li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color:#2d9668;
+      font-weight:800;
+    }
+    .hostPromoOffer{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .hostPromoBadge{
+      background:linear-gradient(135deg, rgba(111,207,151,.25), rgba(199,245,230,.35));
+      border:1px solid rgba(111,207,151,.4);
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:12px;
+      color:#1f5f3d;
+    }
+    .hostPromoAddress{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .hostPromoCtaRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .hostPromoBtn{
+      text-decoration:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-size:13px;
+      font-weight:700;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border:1px solid transparent;
+      transition:transform 0.2s, box-shadow 0.2s;
+    }
+    .hostPromoBtn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 4px 12px rgba(0,0,0,.12);
+    }
+    .hostPromoBtnPrimary{
+      background:linear-gradient(90deg,#56ccf2,#6fcf97);
+      color:#fff;
+    }
+    .hostPromoBtnGhost{
+      background:rgba(111,207,151,.12);
+      border-color:rgba(111,207,151,.35);
+      color:#2d9668;
+    }
+    .hostPromoMapChip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px dashed rgba(86,204,242,.6);
+      color:#0d4a63;
+      text-decoration:none;
+      font-size:12px;
+      font-weight:700;
+      background:rgba(86,204,242,.12);
+      transition:transform 0.2s, box-shadow 0.2s;
+      width:max-content;
+    }
+    .hostPromoMapChip:hover{
+      transform:translateY(-1px);
+      box-shadow:0 4px 12px rgba(86,204,242,.18);
+    }
+    .hostCard:hover .hostPromoLead,
+    .hostCard:hover .hostPromoText,
+    .hostCard:hover .hostPromoAddress,
+    .hostCard:hover .hostPromoList li{
+      color:var(--text);
+    }
+    .hostShowcase{
+      margin-top:28px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+    }
+    .hostShowcaseImg{
+      width:min(260px, 70vw);
+      height:auto;
+      border-radius:18px;
+      border:3px solid var(--green);
+      box-shadow:var(--shadow);
+      transition:box-shadow 0.3s, filter 0.3s;
+      cursor:pointer;
+    }
+    .hostShowcaseImg:hover {
+      box-shadow:0 0 32px 8px rgba(86,204,242,0.35), 0 2px 12px rgba(0,0,0,.10);
+      filter:brightness(1.08) drop-shadow(0 0 8px #56ccf2);
+    }
+    @media(max-width:640px){
+      .hostPromoGrid{grid-template-columns:1fr;}
+      .hostPromoCtaRow{justify-content:center;}
+      .hostPromoAddress{align-items:center;}
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topHeader">
+    <div class="headerInner">
+      <img src="https://storage.files-vault.com/uploads/1770282859-5Givakoiy7.png" alt="NourishUs Logo" class="logo">
+      <div class="hostInfo">
+        <img src="https://storage.files-vault.com/uploads/1770109425-gf8O0mvBGQ.png" alt="Dt. Kanisha Ochani" class="hostImg" id="hostNavImg">
+        <div class="hostText">
+          <p class="hostName">Dt. Kanisha Ochani</p>
+          <p class="hostRole">Certified Nutritionist & Dietician</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="header">
+      <h1>BMI Result</h1>
+      <p>Enter your mobile number to view your BMI, BMR, and macros.</p>
+      <a href="BMI.html" class="backLink">← Back to BMI Form</a>
+    </div>
+
+
+    <!-- Loader / Phone fallback -->
+    <section class="card" id="lookupCard">
+        <input id="phoneInput" placeholder="Enter your phone (last 10 digits)" />
+        <button class="btn btnPrimary" id="loadBtn">Get Result</button>
+        <span class="pill" id="statusPill">Waiting…</span>
+        <div id="loadingAnim" style="display:none; margin:18px auto; text-align:center;">
+          <div style="display:inline-block;">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="20" stroke="#56ccf2" stroke-width="4" opacity="0.2"/>
+              <circle cx="24" cy="24" r="20" stroke="#6fcf97" stroke-width="4" stroke-dasharray="31.4 94.2" stroke-linecap="round">
+                <animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="1s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            <div style="margin-top:10px; color:#56ccf2; font-weight:700; font-size:15px;">Your result is loading…<br>Please wait</div>
+          </div>
+        </div>
+      </div>
+      <div class="small" id="hint"></div>
+    </section>
+
+    <!-- BMI Result -->
+    <section class="card" id="resultCard" style="display:none;">
+      <h2 class="resultTitle">Your BMI Summary</h2>
+      <ul class="list" id="metricsList">
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">BMI + Category</p>
+            <div class="aval sel"><span data-key="bmi">--</span> <span data-key="category">--</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">BMR</p>
+            <div class="aval sel"><span data-key="bmr">--</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">TDEE</p>
+            <div class="aval sel"><span data-key="tdee">--</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">Revised TDEE</p>
+            <div class="aval sel"><span data-key="revised_tdee">--</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">Protein (g)</p>
+            <div class="aval sel"><span data-key="protein_g">--</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">Fat (g)</p>
+            <div class="aval sel"><span data-key="fat_g">--</span></div>
+          </div>
+        </li>
+        <li class="item">
+          <div class="itemTop">
+            <p class="qtext">Carbs (g)</p>
+            <div class="aval sel"><span data-key="carbs_g">--</span></div>
+          </div>
+        </li>
+      </ul>
+      <div class="small" id="metaLine"></div>
+      <div class="row" style="justify-content:flex-start; margin-top:14px; gap:10px; flex-wrap:wrap;">
+        <button class="btn btnGhost" id="printBtn" type="button">Print</button>
+        <a class="btn btnGhost" id="waBtn" href="#" target="_blank" rel="noopener">📲 Send Result on WhatsApp</a>
+        <a class="btn btnInstagram" href="https://www.instagram.com/nourish_us_by_kanisha?igsh=MWRsNXB0MjdnMzFlMA==" target="_blank" rel="noopener">📸 Follow on Instagram</a>
+        <a class="btn btnPrimary" href="BMI.html">Back to BMI Form</a>
+      </div>
+    </section>
+
+    <!-- Host Credibility Card -->
+    <section class="hostCard">
+      <img src="https://storage.files-vault.com/uploads/1770109425-gf8O0mvBGQ.png" alt="Dt. Kanisha Ochani" class="hostCardImg">
+      <div class="hostCardContent">
+        <p>This assessment is curated by</p>
+        <h3>Dt. Kanisha Ochani</h3>
+        <span>Certified Nutritionist & Dietician</span>
+        <div class="hostPromo">
+          <h2 class="hostPromoTitle">🌿 Rejuvenate Yoga Class – Kanisha’s Fitness Club 🌿</h2>
+          <p class="hostPromoLead">Begin your journey towards healthy weight loss, strength, and complete mind–body balance with Rejuvenate Yoga Classes at Kanisha’s Fitness Club.</p>
+          <div class="hostPromoGrid">
+            <div class="hostPromoCol">
+              <h4 class="hostPromoSub">🧘‍♀️🥗 Meet Your Expert – Dt. Kanisha Ochani</h4>
+              <p class="hostPromoText">With 11+ years of experience in the fitness and wellness field, Dt. Kanisha Ochani brings a rare combination of fitness, yoga, and holistic health expertise.</p>
+              <h4 class="hostPromoSub">Qualifications & Certifications</h4>
+              <ul class="hostPromoChips">
+                <li>🎓 B.E. in Computer Engineering</li>
+                <li>🧘‍♀️ Certified Yoga Instructor</li>
+                <li>💃 Certified Zumba Instructor</li>
+                <li>Zumba, Zumba Toning, Strong by Zumba, Kids Zumba</li>
+                <li>🏋️ Pilates & HIIT Certified</li>
+                <li>🌿 Level 2 Certified in Naturopathy</li>
+                <li>✨ Level 2 Reiki Practitioner</li>
+                <li>🥗 NSDC Certified Nutritionist & Dietetics</li>
+              </ul>
+              <p class="hostPromoText">Her programs are designed to combine yoga, fitness training, and nutrition guidance to deliver safe, sustainable, and result-oriented transformations.</p>
+              <p class="hostPromoEmphasis">✨ Because true weight loss begins with balance — not pressure.</p>
+              <h4 class="hostPromoSub">💪 What You’ll Gain</h4>
+              <ul class="hostPromoList">
+                <li>Weight management & fat loss</li>
+                <li>Improved flexibility, strength & stamina</li>
+                <li>Better metabolism & digestion</li>
+                <li>Stress reduction & mindfulness</li>
+                <li>Holistic wellness (Yoga + Fitness + Nutrition)</li>
+              </ul>
+            </div>
+            <div class="hostPromoCol">
+              <div class="hostPromoOffer">
+                <span class="hostPromoBadge">🎁 Free Trial: 2 Days (Limited period)</span>
+              </div>
+              <h4 class="hostPromoSub">⏰ Batch Timings (Unisex)</h4>
+              <ul class="hostPromoList">
+                <li>7:30 – 8:30 AM</li>
+                <li>8:30 – 9:30 AM</li>
+                <li>Saturday & Sunday working</li>
+                <li>Tuesday closed</li>
+              </ul>
+              <h4 class="hostPromoSub">📍 Location</h4>
+              <div class="hostPromoAddress">
+                <span>Prem Niwas Bungalow,</span>
+                <span>Gandharv Nagri, Nashik Road</span>
+              </div>
+              <div class="hostPromoCtaRow">
+                <a class="hostPromoBtn hostPromoBtnPrimary" href="https://wa.me/919890290515?text=Hi%20Dt.%20Kanisha%2C%20I%20want%20to%20book%20the%202-day%20free%20trial%20for%20Rejuvenate%20Yoga%20Class." target="_blank" rel="noopener">Book Free Trial</a>
+                <a class="hostPromoBtn hostPromoBtnGhost" href="https://wa.me/919890290515" target="_blank" rel="noopener">WhatsApp</a>
+                <a class="hostPromoBtn hostPromoBtnGhost" href="tel:9890290515">Call</a>
+                <a class="hostPromoBtn hostPromoBtnGhost" href="#" id="addContactBtn">Add to Contact</a>
+              </div>
+              <a class="hostPromoMapChip" href="https://maps.app.goo.gl/EvcVbgGzZATqaWF18" target="_blank" rel="noopener">📍 View on Maps</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="hostShowcase">
+      <img src="https://storage.files-vault.com/uploads/1770109425-gf8O0mvBGQ.png" alt="Dt. Kanisha Ochani" class="hostShowcaseImg" id="hostShowcaseImg">
+    </section>
+
+
+    <!-- Restored Footer Info and Button -->
+    <div style="text-align:center;margin-top:32px;">
+      <a href="https://nourishus.aibunty.com/q/r" style="
+        display:inline-block;
+        margin-bottom:14px;
+        padding:12px 28px;
+        background:linear-gradient(90deg,#56ccf2,#6fcf97);
+        color:#fff;
+        font-size:15px;
+        font-weight:700;
+        border:none;
+        border-radius:999px;
+        box-shadow:0 2px 12px rgba(0,0,0,.10);
+        text-decoration:none;
+        transition:background 0.2s, box-shadow 0.2s;
+      " id="goToResultBtn">Go to Result Page</a>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">© NourishUs · For awareness only, not a medical diagnosis.</div>
+    </div>
+    <!-- Dcore Card (Footer Replacement) -->
+    <div class="dcoreCard" style="background:rgba(255,255,255,.92);border:1px solid rgba(111,207,151,.15);box-shadow:0 2px 12px rgba(0,0,0,.06);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text);margin-top:0;text-align:center;padding:18px 0 10px 0;">
+      <a href="https://wa.me/919330033000" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px;"><img src="https://storage.files-vault.com/uploads/1769184042-3zGHp08PZK.png" alt="DcoreSystems" style="height:32px;width:auto;vertical-align:middle;"></a>
+      <span style="font-size:15px;font-weight:700;">Created by DcoreSystems</span>
+      <a href="https://www.dcoresystems.com" target="_blank" rel="noopener" style="font-size:13px;color:var(--muted);text-decoration:underline;font-weight:600;">www.dcoresystems.com</a>
+    </div>
+  </main>
+
+<script>
+  // Apps Script Web App endpoint. Update this if you redeploy the script.
+  // If you re-deploy, replace the URL below with the new Web App URL.
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8nX4P7zSgyU-6U_v_LfWV2asuFNph4luCs2mLYBBNOZvAUFae6iZZNz-WdjwxBBWidA/exec";
+
+  const $ = (id) => document.getElementById(id);
+  const metricEls = Array.from(document.querySelectorAll("[data-key]"));
+
+  const formatValue = (value) => {
+    if (value === undefined || value === null || value === "") return "--";
+    const num = Number(value);
+    if (!Number.isNaN(num) && Number.isFinite(num)) {
+      return num.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+    }
+    return String(value);
+  };
+
+  // Normalize to last 10 digits for consistent lookup.
+  const normalizePhone = (raw) => {
+    const digits = String(raw || "").replace(/\D/g, "");
+    return digits.length > 10 ? digits.slice(-10) : digits;
+  };
+
+  const setLoading = (isLoading) => {
+    $("loadingAnim").style.display = isLoading ? "block" : "none";
+  };
+
+  const setStatus = (statusText, hintText) => {
+    $("statusPill").textContent = statusText;
+    $("hint").textContent = hintText || "";
+  };
+
+  function buildBMIMessage(record) {
+    const lines = [];
+    lines.push("📊 Your BMI Assessment Result");
+    if (record.first_name) lines.push(`👤 Name: ${record.first_name}`);
+    if (record.gender) lines.push(`⚥ Gender: ${record.gender}`);
+    if (record.age) lines.push(`🎂 Age: ${record.age} years`);
+    lines.push("");
+    lines.push("📈 Health Metrics:");
+    lines.push(`BMI: ${formatValue(record.bmi)}`);
+    if (record.bmi_category) lines.push(`Category: ${record.bmi_category}`);
+    if (record.bmr) lines.push(`BMR: ${formatValue(record.bmr)} kcal");
+    if (record.tdee) lines.push(`TDEE: ${formatValue(record.tdee)} kcal`);
+    lines.push("");
+    lines.push("🥗 Daily Macronutrients:");
+    if (record.protein_g) lines.push(`Protein: ${formatValue(record.protein_g)}g`);
+    if (record.fat_g) lines.push(`Fat: ${formatValue(record.fat_g)}g`);
+    if (record.carbs_g) lines.push(`Carbs: ${formatValue(record.carbs_g)}g`);
+    lines.push("");
+    lines.push("📌 Sent from NourishUs BMI Results Page");
+    return lines.join("\n");
+  }
+
+  const renderRecord = (record) => {
+    metricEls.forEach((el) => {
+      const key = el.getAttribute("data-key");
+      el.textContent = formatValue(record[key]);
+    });
+
+    const metaParts = [
+      formatValue(record.first_name),
+      formatValue(record.gender),
+      record.age ? formatValue(record.age) + " yrs" : "",
+      record.height_cm ? formatValue(record.height_cm) + " cm" : "",
+      record.weight_kg ? formatValue(record.weight_kg) + " kg" : "",
+      formatValue(record.lifestyle)
+    ].filter(Boolean);
+
+    const metaSuffix = record.updatedAtISO ? "Updated: " + formatValue(record.updatedAtISO) : "";
+    const metaLine = metaSuffix ? metaParts.concat(metaSuffix).join(" | ") : metaParts.join(" | ");
+    $("%metaLine").textContent = metaLine;
+    
+    // Update WhatsApp button with BMI message
+    const msg = buildBMIMessage(record);
+    $("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  };
+
+  async function fetchResultByPhone(phone) {
+    const response = await fetch(`${APPS_SCRIPT_URL}?action=lookup&phone=${phone}`, { method: "GET" });
+    if (!response.ok) {
+      throw new Error("Request failed with status " + response.status);
+    }
+    return await response.json();
+  }
+
+  async function lookupResult() {
+    const phone = normalizePhone($("phoneInput").value);
+    if (!phone || phone.length !== 10) {
+      setStatus("Enter phone", "Please enter a valid 10-digit number.");
+      return;
+    }
+
+    setStatus("Loading…", "");
+    setLoading(true);
+    $("resultCard").style.display = "none";
+
+    try {
+      const out = await fetchResultByPhone(phone);
+      if (!out.ok) {
+        setStatus("Error", out.error || "Unexpected response from server.");
+        setLoading(false);
+        return;
+      }
+
+      if (!out.found) {
+        setStatus("Not found", "No result found yet. Please try again after 1 minute.");
+        setLoading(false);
+        return;
+      }
+
+      renderRecord(out.record || {});
+      setStatus("Loaded", "");
+      $("resultCard").style.display = "";
+      setLoading(false);
+    } catch (err) {
+      setStatus("Error", err.message || "Unable to fetch result.");
+      setLoading(false);
+    }
+  }
+
+  $("loadBtn").addEventListener("click", lookupResult);
+  $("phoneInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      lookupResult();
+    }
+  });
+  $("printBtn").addEventListener("click", () => window.print());
+
+  // Scroll to bottom host photo on nav photo click
+  document.addEventListener('DOMContentLoaded', function() {
+    var hostNavImg = document.getElementById('hostNavImg');
+    var hostShowcaseImg = document.getElementById('hostShowcaseImg');
+    if (hostNavImg && hostShowcaseImg) {
+      hostNavImg.style.cursor = 'pointer';
+      hostNavImg.addEventListener('click', function() {
+        hostShowcaseImg.scrollIntoView({behavior:'smooth'});
+      });
+    }
+    // Go to Top button
+    var goTopBtn = document.getElementById('goTopBtn');
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 200) goTopBtn.style.display = 'block';
+      else goTopBtn.style.display = 'none';
+    });
+    goTopBtn.addEventListener('click', function() {
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    var addContactBtn = document.getElementById('addContactBtn');
+    if (addContactBtn) {
+      addContactBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Fetch the image and convert to base64
+        fetch('https://storage.files-vault.com/uploads/1770109425-gf8O0mvBGQ.png')
+          .then(function(response) { return response.blob(); })
+          .then(function(blob) {
+            var reader = new FileReader();
+            reader.onloadend = function() {
+              var base64data = reader.result.split(',')[1];
+              var vcf = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                'N:Ochani;Kanisha;;;Dt.', // Last;First;;;Prefix
+                'FN:Dt. Kanisha Ochani',
+                'ORG:Kanisha’s Fitness Club',
+                'TITLE:Certified Nutritionist & Dietician',
+                'TEL;TYPE=WORK,VOICE:+919890290515',
+                'EMAIL:ektakanjani@gmail.com',
+                'PHOTO;ENCODING=b;TYPE=PNG:' + base64data,
+                'ADR;TYPE=WORK:;;Prem Niwas Bungalow, Gandharv Nagri, Nashik Road;;;;',
+                'URL:https://maps.app.goo.gl/NKSNipsYVdUmUXGX9',
+                'NOTE:⏰ Batch Timings (Unisex)\n7:30 – 8:30 AM\n8:30 – 9:30 AM\nSaturday & Sunday working\nTuesday closed.',
+                'END:VCARD'
+              ].join('\r\n');
+              var vcfBlob = new Blob([vcf], { type: 'text/vcard' });
+              var link = document.createElement('a');
+              link.href = window.URL.createObjectURL(vcfBlob);
+              link.download = 'Dt_Kanisha_Ochani.vcf';
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function() {
+            // fallback to vCard without image if fetch fails
+            var vcf = [
+              'BEGIN:VCARD',
+              'VERSION:3.0',
+              'N:Ochani;Kanisha;;;Dt.', // Last;First;;;Prefix
+              'FN:Dt. Kanisha Ochani',
+              'ORG:Kanisha’s Fitness Club',
+              'TITLE:Certified Nutritionist & Dietician',
+              'TEL;TYPE=WORK,VOICE:+919890290515',
+              'EMAIL:ektakanjani@gmail.com',
+              'ADR;TYPE=WORK:;;Prem Niwas Bungalow, Gandharv Nagri, Nashik Road;;;;',
+              'URL:https://maps.app.goo.gl/NKSNipsYVdUmUXGX9',
+              'NOTE:⏰ Batch Timings (Unisex)\n7:30 – 8:30 AM\n8:30 – 9:30 AM\nSaturday & Sunday working\nTuesday closed.',
+              'END:VCARD'
+            ].join('\r\n');
+            var vcfBlob = new Blob([vcf], { type: 'text/vcard' });
+            var link = document.createElement('a');
+            link.href = window.URL.createObjectURL(vcfBlob);
+            link.download = 'Dt_Kanisha_Ochani.vcf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          });
+      });
+    }
+  });
+</script>
+<button id="goTopBtn" style="position:fixed;right:18px;bottom:28px;z-index:999;background:rgba(86,204,242,.85);color:#fff;border:none;border-radius:50%;width:48px;height:48px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-size:22px;cursor:pointer;display:none;">↑</button>
+</body>
+</html>
